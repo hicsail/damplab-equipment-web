@@ -1,4 +1,6 @@
 import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import type { EquipmentItem } from './types';
 import { getCategories } from './utils';
 
@@ -50,4 +52,16 @@ export function exportCsv(items: EquipmentItem[]) {
 export function exportJson(items: EquipmentItem[]) {
   const json = JSON.stringify(toRows(items), null, 2);
   download(new Blob([json], { type: 'application/json' }), 'damplab-equipment.json');
+}
+
+export function exportPdf(items: EquipmentItem[]) {
+  const doc = new jsPDF({ orientation: 'landscape' });
+  const rows = toRows(items);
+  const columns = ['Name', 'Category', 'Description', 'Model Number', 'Location', 'Bookable', 'Dimensions'];
+  autoTable(doc, {
+    head: [columns],
+    body: rows.map((r) => columns.map((c) => r[c as keyof typeof r])),
+    styles: { fontSize: 8 },
+  });
+  doc.save('damplab-equipment.pdf');
 }

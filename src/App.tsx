@@ -3,7 +3,7 @@ import { Box, Typography, Chip, Button, Menu, MenuItem } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import { fetchEquipment } from './api';
 import type { EquipmentItem } from './types';
-import { exportXls, exportCsv, exportJson } from './export';
+import { exportXls, exportCsv, exportJson, exportPdf } from './export';
 import { getAllCategories, getCategories } from './utils';
 import Header from './components/Header';
 import SearchFilterBar from './components/SearchFilterBar';
@@ -39,10 +39,11 @@ function App() {
 
   const searchActive = filtered.length !== items.length;
 
-  const handleExport = (format: 'xlsx' | 'csv' | 'json') => {
+  const handleExport = (format: 'xlsx' | 'csv' | 'json' | 'pdf') => {
     setMenuAnchor(null);
     if (format === 'xlsx') exportXls(filtered);
     else if (format === 'csv') exportCsv(filtered);
+    else if (format === 'pdf') exportPdf(filtered);
     else exportJson(filtered);
   };
 
@@ -97,6 +98,7 @@ function App() {
                     <MenuItem onClick={() => handleExport('xlsx')}>Excel (.xlsx)</MenuItem>
                     <MenuItem onClick={() => handleExport('csv')}>CSV (.csv)</MenuItem>
                     <MenuItem onClick={() => handleExport('json')}>JSON (.json)</MenuItem>
+                    <MenuItem onClick={() => handleExport('pdf')}>PDF (.pdf)</MenuItem>
                   </Menu>
                 </Box>
               </Box>
