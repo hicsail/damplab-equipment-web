@@ -18,6 +18,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [bookableOnly, setBookableOnly] = useState(false);
 
   useEffect(() => {
     fetchEquipment()
@@ -33,9 +34,11 @@ function App() {
   const allCategories = useMemo(() => getAllCategories(items), [items]);
 
   const filtered = useMemo(() => {
-    if (!selectedTag) return searched;
-    return searched.filter((item) => getCategories(item).includes(selectedTag));
-  }, [searched, selectedTag]);
+    let result = searched;
+    if (selectedTag) result = result.filter((item) => getCategories(item).includes(selectedTag));
+    if (bookableOnly) result = result.filter((item) => item.bookable);
+    return result;
+  }, [searched, selectedTag, bookableOnly]);
 
   const searchActive = filtered.length !== items.length;
 
@@ -80,6 +83,13 @@ function App() {
                     onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
                   />
                 ))}
+                <Chip
+                  label="Bookable"
+                  size="small"
+                  color={bookableOnly ? 'primary' : 'default'}
+                  variant={bookableOnly ? 'filled' : 'outlined'}
+                  onClick={() => setBookableOnly(!bookableOnly)}
+                />
                 <Box sx={{ ml: 'auto' }}>
                   <Button
                     size="small"
